@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-labelledby="title desc">
+  <title id="title">Codex Commander</title>
+  <desc id="desc">A four-point star commanding two worker hexagons inside a gradient hexagonal emblem.</desc>
+  <defs>
+    <linearGradient id="bgGrad" x1="40" y1="28" x2="216" y2="228" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#222B5C"/>
+      <stop offset="100%" stop-color="#111730"/>
+    </linearGradient>
+    <linearGradient id="borderGrad" x1="40" y1="28" x2="216" y2="228" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#818CF8"/>
+      <stop offset="55%" stop-color="#6366F1"/>
+      <stop offset="100%" stop-color="#06B6D4"/>
+    </linearGradient>
+    <linearGradient id="starGrad" x1="128" y1="46" x2="128" y2="112" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFBEB"/>
+      <stop offset="100%" stop-color="#FDE68A"/>
+    </linearGradient>
+    <linearGradient id="linkGrad" x1="88" y1="114" x2="168" y2="152" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#C7D2FE"/>
+      <stop offset="100%" stop-color="#67E8F9"/>
+    </linearGradient>
+  </defs>
+  <path d="M128 28 216 78V178L128 228 40 178V78Z" fill="url(#bgGrad)" stroke="url(#borderGrad)" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M56 89 102 63m52 0 46 26M104 198l24 14 24-14" fill="none" stroke="#818CF8" stroke-opacity=".45" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M128 115v14l-40 19m40-19 40 19" fill="none" stroke="url(#linkGrad)" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M128 46q5 28 33 33-28 5-33 33-5-28-33-33 28-5 33-33Z" fill="url(#starGrad)"/>
+  <path d="m88 140 21 12v24l-21 12-21-12v-24Z" fill="#F59E0B"/>
+  <circle cx="88" cy="164" r="6.5" fill="#172044"/>
+  <path d="m168 140 21 12v24l-21 12-21-12v-24Z" fill="#22D3EE"/>
+  <path d="m160 158-6 6 6 6m16-12 6 6-6 6" fill="none" stroke="#172044" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

@@ -1,0 +1,14 @@
+name: Validate plugin
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check plugin and repository
+        run: python3 .github/scripts/validate_plugin.py

@@ -1,0 +1,21 @@
+{
+  "name": "codex-commander",
+  "displayName": "Codex Commander",
+  "description": "Global commander workflow for Antigravity: Gemini leads high-level reasoning, architecture, and code acceptance while delegating heavy objective tasks to Codex gpt-6.2-sol (high) and coding work to Codex gpt-6.2-astra (high).",
+  "version": "1.1.0",
+  "author": {
+    "name": "myhloli",
+    "url": "https://github.com/myhloli"
+  },
+  "homepage": "https://github.com/myhloli/agy-codex-commander",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/myhloli/agy-codex-commander"
+  },
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Design a streaming export API, delegate implementation to Codex, and audit the diff against the contract.",
+    "Use gpt-6.2-sol high to label this image batch against my JSON Schema and spot-check ambiguous cases.",
+    "Write a brief for this multi-file refactor, dispatch it to gpt-6.2-astra high, and verify behavior with tests."
+  ]
+}
