@@ -79,3 +79,25 @@ Check one flag-plus-environment case by tracing the branch that wins.
 Return one row per entry point with file:line evidence, precedence, and test coverage.
 List unresolved calls separately so they can be inspected.
 ```
+
+### Must-fix review remediation · gpt-6.2-astra · high
+
+After the xhigh review of the CSV change, Commander traced the empty-input case through the CLI and sent this coding brief with `-s workspace-write`.
+
+```markdown
+## Goal
+Restore the header-only CSV produced for an empty export.
+## Context & Relevant Files
+src/cli.py passes the requested columns to src/export.py. The new writer emits the header
+inside the row loop. With zero rows it writes zero bytes, breaking the existing CLI contract.
+## Concrete Requirements
+Must-fix: emit the header once for empty and non-empty streams. Add an empty-iterator regression.
+## Constraints
+Dismissed: the reported encoding regression. The CLI still opens the file as UTF-8.
+Deferred: renaming the writer. Keep its public name and leave the CLI encoding setup alone.
+## Verification Required
+Run python -m unittest discover -s tests -p test_export.py. Check the exact header bytes
+on empty input and verify that a single-pass non-empty input still streams.
+## Final Report Format
+List changed paths, observed output bytes, and test results for Commander's follow-up review.
+```

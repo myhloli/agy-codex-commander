@@ -18,6 +18,16 @@ REQUIRED_KEYS = {"name", "displayName", "description", "version"}
 ALLOWED_KEYS = REQUIRED_KEYS | {
     "author", "homepage", "repository", "logo", "suggestedPrompts", "disabled",
 }
+SHARED_VALUE_OPTIONS = {
+    "-c", "--config", "--enable", "--disable", "--remote", "--remote-auth-token-env",
+    "-m", "--model", "--thread-source", "--cyber-access-program", "--output-schema",
+    "-o", "--output-last-message",
+}
+EXEC_VALUE_OPTIONS = SHARED_VALUE_OPTIONS | {
+    "-i", "--image", "--local-provider", "-p", "--profile", "-s", "--sandbox",
+    "-C", "--cd", "--add-dir", "--color",
+}
+REVIEW_VALUE_OPTIONS = SHARED_VALUE_OPTIONS | {"--base", "--commit", "--title"}
 PRIVATE_PATH_MARKERS = (b"/Users/", b"/Volumes/", b"/opt/homebrew/")
 SECRET_PATTERNS = (
     re.compile(rb"(?<![A-Za-z0-9])sk-[A-Za-z0-9_-]{16,}"),
@@ -100,17 +110,87 @@ def check_documents(root):
             raise ValueError(f"missing file: {name}")
 
 
+def exec_review_args(args):
+    """Consume exec options and values, returning subcommand args only for review."""
+    index = 0
+    while index < len(args):
+        token = args[index]
+        index += 1
+        if token in ("--", "-"):
+            break
+        if not token.startswith("-"):
+            if token == "review":
+                return args[index:]
+            break
+        if token in ("-i", "--image"):
+            while index < len(args) and not args[index].startswith("-"):
+                index += 1
+        elif token in EXEC_VALUE_OPTIONS:
+            index += 1
+    return None
+
+
+def check_review_target(args, path):
+    """Reject a positional prompt combined with a native review target."""
+    # Only positional arguments count as prompts.
+    native_target = False
+    has_prompt = False
+    tokens = iter(args)
+    for token in tokens:
+        if token == "--":
+            has_prompt |= next(tokens, None) is not None
+            break
+        option, equals, _ = token.partition("=")
+        if option in ("--uncommitted", "--base", "--commit"):
+            native_target = True
+        if option in REVIEW_VALUE_OPTIONS:
+            if not equals:
+                next(tokens, None)
+        elif token == "-" or not token.startswith("-"):
+            has_prompt = True
+    if native_target and has_prompt:
+        raise ValueError(f"{path}: review target cannot be combined with a prompt")
+
+
+def markdown_code_blocks(content):
+    """Extract fenced Markdown code blocks while preserving line continuations."""
+    opening = None
+    lines = []
+    for line in content.splitlines(keepends=True):
+        fence = re.fullmatch(r" {0,3}(`{3,}|~{3,})([^\r\n]*)[\r\n]*", line)
+        if opening is None:
+            if fence and not (fence[1][0] == "`" and "`" in fence[2]):
+                opening = fence[1]
+        elif fence and fence[1].startswith(opening) and not fence[2].strip():
+            yield "".join(lines)
+            opening = None
+            lines.clear()
+        else:
+            lines.append(line)
+    if opening is not None:
+        yield "".join(lines)
+
+
 def check_command_lines(data, path):
-    """Join shell line continuations and reject --ephemeral on codex exec commands."""
-    if b"--ephemeral" not in data:
+    """Check logging flags and native review targets across shell continuations."""
+    if b"codex" not in data:
         return
-    content = re.sub(rb"[\\\x60^]\r?\n", b" ", data)
-    for line in content.decode("utf-8", errors="replace").splitlines():
-        command = re.match(r"^\s*(?:\$\s+)?(codex\s+exec\b.*)", line)
-        if command and "--ephemeral" in command[1]:
-            args = shlex.split(command[1], comments=True)
+    content = data.decode("utf-8", errors="replace")
+    blocks = markdown_code_blocks(content) if Path(path).suffix.lower() == ".md" else (content,)
+    for block in blocks:
+        for line in re.sub(r"[\\`^]\r?\n", " ", block).splitlines():
+            command = re.match(r"^\s*(?:\$\s+)?(codex\s+exec\b.*)", line)
+            if not command:
+                continue
+            try:
+                args = shlex.split(command[1], comments=True)
+            except ValueError as error:
+                raise ValueError(f"{path}: malformed codex exec command: {error}") from error
             if "--ephemeral" in args:
                 raise ValueError(f"{path}: command disables session logging")
+            review_args = exec_review_args(args[2:])
+            if review_args is not None:
+                check_review_target(review_args, path)
 
 
 def check_hygiene(root):

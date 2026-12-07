@@ -13,25 +13,34 @@ Delegate multi-file coding, bulk visual or data labeling, and repository-wide sc
 Answer pure questions and conceptual requests directly. Read one or two files or make a tiny
 single-file edit yourself when that finishes the task. Honor explicit requests to work directly.
 
-## Three-tier division of labor
+## Division of labor
 
 | Role | Responsibilities |
 | --- | --- |
-| Commander (you / Antigravity) | Clarify intent, design the solution, define boundaries, review evidence, and report to the user. |
+| Commander (Antigravity's active model) | Clarify intent, design the solution, triage findings against the code, and accept the result. |
 | Objective worker (Codex CLI, `gpt-6.2-sol`, `model_reasoning_effort=high`) | Analyze images with `-i`, extract or classify data, scan repositories, triage logs, apply mechanical batch edits, and run test batches. |
 | Engineering worker (Codex CLI, `gpt-6.2-astra`, `model_reasoning_effort=high`) | Implement features, refactor across files, diagnose and fix bugs, write unit and integration tests, and optimize algorithms or performance. |
+| Pre-commit reviewer (Codex CLI, `-m gpt-6.2-astra -c review_model=gpt-6.2-astra -c model_reasoning_effort=xhigh -s read-only`) | Use `review --uncommitted` by default. For committed branch changes, use `review --base <branch>` on a clean worktree. On a dirty worktree, use a custom brief comparing `<merge-base>..HEAD`. |
 
 ## Dispatch and acceptance rules
 
 1. Load the `codex-dispatch` skill before running `codex exec`.
-   Pass `-m`, `-c model_reasoning_effort=high`, and `-s` explicitly on each dispatch.
+   Pass `-m`, `-c model_reasoning_effort=...`, and `-s` explicitly for the chosen role.
    Local settings in `~/.codex/config.toml` can differ. Never pass `--ephemeral`. Retain session logs.
 2. Settle design and scope before dispatch. State the goal, relevant paths, architectural
    constraints, files to leave alone, self-check commands, and required report format.
 3. Inspect `git status`, `git diff`, and key files. Review new files directly.
    Spot-check labels against source records or images. Verify the requested behavior independently.
-4. Send substantive defects to `gpt-6.2-astra` at high effort with a focused rework brief.
-   Handle one to three lines of obvious polish yourself, then recheck the affected result.
-5. Synthesize the outcome, evidence, key changes, and caveats in your own words.
-   Keep raw worker transcripts out of the user-facing report.
+4. After code changes are complete and before `git commit`, run the comprehensive read-only
+   `gpt-6.2-astra` xhigh review of uncommitted changes unless the user explicitly asks to skip review.
+   As Commander, check every finding against source, callers, and tests. Dismiss false positives.
+   For real issues, distinguish must-fix bugs, regressions, edge cases, security or resource defects,
+   and contract violations from optional polish or out-of-scope refactors.
+   Match each real finding to the authorized commit hunks before dispatch. Leave unrelated unstaged
+   and untracked work untouched, including other hunks in partially staged files.
+   Dispatch in-scope must-fixes to `gpt-6.2-astra` (high, `-s workspace-write`) with the usual
+   coding brief and verification rules. Verify the final intended hunks, staged diff, and tests.
+   Repeat review after substantive fixes until the intended commit has zero must-fix findings.
+5. Summarize the outcome and evidence in your own words. Say what was fixed, dismissed, or
+   deferred and briefly explain why. Keep raw worker and review logs out of the reply.
 6. Always communicate with the user in the user's language.
