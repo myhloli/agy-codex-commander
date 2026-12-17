@@ -1,6 +1,6 @@
 # Worked briefs
 
-### Preserve the CSV export contract · gpt-6.2-astra · high
+### Preserve the CSV export contract · gpt-6.3-astra · high
 
 ```markdown
 ## Goal
@@ -80,7 +80,7 @@ Return one row per entry point with file:line evidence, precedence, and test cov
 List unresolved calls separately so they can be inspected.
 ```
 
-### Must-fix review remediation · gpt-6.2-astra · high
+### Must-fix review remediation · gpt-6.3-astra · high
 
 After the xhigh review of the CSV change, Commander traced the empty-input case through the CLI and sent this coding brief with `-s workspace-write`.
 

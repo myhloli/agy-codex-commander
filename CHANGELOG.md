@@ -2,6 +2,14 @@
 
 This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.3.0] - 2026-12-17
+
+### Changed
+
+- Upgraded the default engineering and pre-commit review model from `gpt-6.2-astra` to `gpt-6.3-astra` across the manifest, rules, dispatch skill, review flags (`-c review_model=gpt-6.3-astra`), worked briefs, and documentation.
+- Adapted Commander rules and dispatch guidance for `gpt-6.3-astra`'s more natural communication: expanded `gpt-6.3-astra` (`high`) assignments to cover technical docs and root-cause writeups, requested concise evidence-first worker reports without conversational filler, allowed reusing verified plain-language explanations, and reinforced checking actual diffs and tests rather than relying on fluent summaries.
+- Updated `skills/codex-dispatch/references/model-presets.md` to reflect current defaults and supported reasoning levels (including `persistent`).
+
 ## [1.2.0] - 2026-12-07
 
 ### Added

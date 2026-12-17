@@ -38,8 +38,8 @@ flowchart LR
 | --- | --- | --- |
 | Gemini in Antigravity | Clarify the contract, weigh tradeoffs, write the brief, accept the result | Design decision and independent check |
 | Codex `gpt-6.2-sol` · high | Scan callers, triage logs, label images, run test batches | Source locations, records, test outcomes |
-| Codex `gpt-6.2-astra` · high | Implement a feature, diagnose a bug, refactor across files | Working-tree diff and focused regression results |
-| Codex `gpt-6.2-astra` · xhigh (default-on pre-commit review) | Review pending changes in a read-only sandbox | Findings Gemini can check against source, callers, and tests |
+| Codex `gpt-6.3-astra` · high | Implement a feature, diagnose a bug, refactor across files, draft technical docs or root-cause writeups | Working-tree diff, docs, and focused regression results |
+| Codex `gpt-6.3-astra` · xhigh (default-on pre-commit review) | Review pending changes in a read-only sandbox | Findings Gemini can check against source, callers, and tests |
 
 ## Installation
 
@@ -95,7 +95,9 @@ To turn the plugin on or off in the Antigravity App, open **Customizations → I
 
 **What happens before a commit?** Commander runs a read-only Astra xhigh review of pending code changes by default. A finding can depend on an unreachable call path or describe optional cleanup, so Gemini checks each one against the code and tests. Astra high fixes confirmed must-fix issues. After substantive fixes, Commander repeats the review until all must-fix issues are resolved. To skip it for this commit, say “Skip the pre-commit review.”
 
-**Why pass explicit flags?** `-m`, `-c model_reasoning_effort=...`, and `-s` pin the model, effort, and worker sandbox for each job. Native review also passes `-c review_model=gpt-6.2-astra` because a personal `review_model` setting takes precedence over `-m`.
+**Why pass explicit flags?** `-m`, `-c model_reasoning_effort=...`, and `-s` pin the model, effort, and worker sandbox for each job. Native review also passes `-c review_model=gpt-6.3-astra` because a personal `review_model` setting takes precedence over `-m`.
+
+**How does the workflow adapt to `gpt-6.3-astra`'s better communication?** `gpt-6.3-astra` writes clearer, more natural prose than 6.2, so Commander can delegate technical docs or root-cause writeups and reuse verified plain-language explanations instead of rewriting everything from scratch. Briefs still stay bounded and request concise, evidence-first reports without filler, and Commander still inspects the underlying diff and tests rather than taking a fluent summary on trust.
 
 **Where is the session history?** The skill omits `--ephemeral` so Codex can retain its JSONL sessions under `~/.codex/sessions/` for auditing and usage trackers such as CC Switch. The separate `-o` file contains the worker's final message.
 

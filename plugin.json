@@ -1,8 +1,8 @@
 {
   "name": "codex-commander",
   "displayName": "Codex Commander",
-  "description": "Antigravity delegates analysis to gpt-6.2-sol (high) and coding to gpt-6.2-astra (high). Before commit, gpt-6.2-astra (xhigh) reviews changes by default and Commander triages the findings.",
-  "version": "1.2.0",
+  "description": "Antigravity delegates analysis to gpt-6.2-sol (high) and coding or technical writeups to gpt-6.3-astra (high). Before commit, gpt-6.3-astra (xhigh) reviews changes by default and Commander triages the findings.",
+  "version": "1.3.0",
   "author": {
     "name": "myhloli",
     "url": "https://github.com/myhloli"

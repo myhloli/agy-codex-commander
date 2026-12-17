@@ -38,8 +38,8 @@ flowchart LR
 | --- | --- | --- |
 | Antigravity 中的 Gemini | 澄清需求、权衡方案、编写任务说明、验收 | 设计决策和独立核验结果 |
 | Codex `gpt-6.2-sol` · high | 查找调用方、分析日志、标注图片、批量跑测试 | 源码位置、标注记录、测试结果 |
-| Codex `gpt-6.2-astra` · high | 实现功能、定位缺陷、跨文件重构 | 工作区差异和针对性回归结果 |
-| Codex `gpt-6.2-astra` · xhigh（默认提交前审查） | 在只读沙箱中审查待提交改动 | Gemini 可对照源码、调用方和测试核实的审查意见 |
+| Codex `gpt-6.3-astra` · high | 实现功能、定位缺陷、跨文件重构、起草技术文档或根因说明 | 工作区差异、文档与针对性回归结果 |
+| Codex `gpt-6.3-astra` · xhigh（默认提交前审查） | 在只读沙箱中审查待提交改动 | Gemini 可对照源码、调用方和测试核实的审查意见 |
 
 ## 安装
 
@@ -95,7 +95,9 @@ git submodule update --init .agents/plugins/codex-commander
 
 **提交前会做什么？** Commander 默认让 Astra xhigh 只读审查待提交的代码。审查意见可能涉及实际走不到的调用路径，也可能只是可选的整理建议，因此 Gemini 会对照源码和测试逐条核实。确认必须修复的问题交给 Astra high 处理。实质性修复后重新审查，确认这些问题全部解决后再提交。如果这次要跳过，明确告诉 Commander“本次跳过提交前审查”即可。
 
-**为什么要显式传参？** `-m`、`-c model_reasoning_effort=...` 和 `-s` 分别固定模型、推理强度和工作进程的沙箱范围。原生审查还会传入 `-c review_model=gpt-6.2-astra`，因为个人配置中的 `review_model` 优先于 `-m`。
+**为什么要显式传参？** `-m`、`-c model_reasoning_effort=...` 和 `-s` 分别固定模型、推理强度和工作进程的沙箱范围。原生审查还会传入 `-c review_model=gpt-6.3-astra`，因为个人配置中的 `review_model` 优先于 `-m`。
+
+**切换到 `gpt-6.3-astra` 后，工作流针对表达能力做了哪些适配？** `gpt-6.3-astra` 的自然语言表达比 6.2 更顺畅，因此可将技术文档和根因/变更说明起草一并委派给它，并在独立核验后直接借鉴或润色其清晰表述；同时任务书仍严守边界并要求无寒暄的证据型精炼汇报，指挥官依旧对照 diff 和测试验收，不因“说得顺”而跳过核查。
 
 **在哪里看会话记录？** 调度命令省略 `--ephemeral`，让 Codex 将 JSONL 会话记录保存在 `~/.codex/sessions/`，供审计和 CC Switch 等用量工具读取。`-o` 指定的文件单独保存本次任务的最终答复。
 
